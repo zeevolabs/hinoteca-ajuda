@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articles', ({ data }) => !data.draft);
+  return articles.map((article) => ({ params: { slug: article.id }, props: { article } }));
+}
+
+const { article } = Astro.props;
+const { Content } = await render(article);
+const { title, description, updatedDate } = article.data;
+---
+<Base title={title} description={description}>
+  <p style="margin:0 0 1.25rem;"><a href="/">← Central de Ajuda</a></p>
+  <article class="prose">
+    <h1 style="font-size:2rem; margin:0 0 0.3rem;">{title}</h1>
+    {updatedDate && (
+      <p style="color:var(--ink-mute); font-size:0.85rem; margin:0 0 2rem;">
+        Atualizado em {updatedDate.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })}
+      </p>
+    )}
+    <Content />
+  </article>
+  <div style="margin-top:2.5rem; padding:1.25rem; border:1px solid var(--line); border-radius:8px; background:var(--surface);">
+    <p style="margin:0; color:var(--ink-soft);">Isso resolveu? Se ainda tiver dúvida, fale com <a href="mailto:suporte@hinoteca.com.br">suporte@hinoteca.com.br</a>.</p>
+  </div>
+</Base>
