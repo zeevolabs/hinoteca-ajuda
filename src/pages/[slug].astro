@@ -12,17 +12,23 @@ const { Content } = await render(article);
 const { title, description, updatedDate } = article.data;
 ---
 <Base title={title} description={description}>
-  <p style="margin:0 0 1.25rem;"><a href="/">← Central de Ajuda</a></p>
+  <p class="caption mb-3"><a href="/">← Central de Ajuda</a></p>
   <article class="prose">
-    <h1 style="font-size:2rem; margin:0 0 0.3rem;">{title}</h1>
+    <h1 class="heading-xl mb-2">{title}</h1>
     {updatedDate && (
-      <p style="color:var(--ink-mute); font-size:0.85rem; margin:0 0 2rem;">
+      <p class="caption mb-8" style="color:var(--ink-mute);">
         Atualizado em {updatedDate.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })}
       </p>
     )}
     <Content />
   </article>
-  <div style="margin-top:2.5rem; padding:1.25rem; border:1px solid var(--line); border-radius:8px; background:var(--surface);">
-    <p style="margin:0; color:var(--ink-soft);">Isso resolveu? Se ainda tiver dúvida, fale com <a href="mailto:suporte@hinoteca.com.br">suporte@hinoteca.com.br</a>.</p>
+
+  <div class="rounded-lg p-6 mt-8" style="border:1px solid var(--line); background:var(--surface);">
+    <p class="body-lg m-0" style="color:var(--ink-soft);">Isso resolveu? Se ainda tiver dúvida, fale com <a href="mailto:suporte@hinoteca.com.br">suporte@hinoteca.com.br</a>.</p>
+  </div>
+
+  <div class="rounded-lg p-6 mt-4 flex items-center justify-between gap-4 flex-wrap" style="background:var(--brand); color:#ffffff;">
+    <p class="body-lg m-0" style="color:rgba(255,255,255,0.9);">Ainda não usa o Hinoteca? É grátis, sem cadastro.</p>
+    <a href="https://hinoteca.com.br" class="btn-primary" style="background:#ffffff; color:var(--brand);">Abrir o Hinoteca</a>
   </div>
 </Base>
