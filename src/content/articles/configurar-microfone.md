@@ -15,8 +15,7 @@ Se tocou em **Bloquear** (ou nada acontece), siga os passos abaixo.
 
 1. Abra o afinador no app. Quando aparecer a pergunta **"Usar o microfone?"**,
    toque em **Permitir**.
-2. Se você já bloqueou antes, toque no **cadeado** 🔒 ao lado do endereço, no
-   topo da tela.
+2. Se você já bloqueou antes, toque no ícone de **cadeado** (<svg class="inline-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>) ao lado do endereço, no topo da tela.
 3. Toque em **Permissões** e, em **Microfone**, mude para **Permitir**.
 4. Recarregue a página e abra o afinador de novo.
 

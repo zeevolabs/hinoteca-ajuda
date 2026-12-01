@@ -104,6 +104,7 @@ a:hover { color: var(--brand-soft); }
 
 /* Conteúdo vindo de Markdown */
 .prose { color: var(--ink-soft); }
+.prose .inline-icon { vertical-align: -3px; margin: 0 0.1em; }
 .prose > :first-child { margin-top: 0; }
 .prose p, .prose ul, .prose ol { margin: 1rem 0; }
 .prose h2 { margin: 2.25rem 0 0.75rem; font-size: 20px; font-weight: 600; color: var(--ink); }
