@@ -10,6 +10,16 @@ export async function getArticles() {
   );
 }
 
+// Endereço do artigo = nome do arquivo. Padrão: minúsculas, números e hífens, sem acento nem underline.
+// É permanente (o GitHub Pages não faz redirecionamento): escolha com cuidado antes de publicar.
+export const SLUG_OK = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const slugify = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+export function assertSlugs(articles: { id: string }[]) {
+  for (const a of articles) {
+    if (!SLUG_OK.test(a.id)) throw new Error(`Endereço inválido "${a.id}": use minúsculas, números e hífens, sem acento nem underline. Sugestão: ${slugify(a.id)} (renomeie o arquivo).`);
+  }
+}
+
 export type Article = Awaited<ReturnType<typeof getArticles>>[number];
 
 // Só existe assunto com pelo menos um artigo publicado: nunca há página vazia.

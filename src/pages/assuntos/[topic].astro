@@ -10,8 +10,19 @@ export async function getStaticPaths() {
 }
 
 const { topic } = Astro.props;
+// Assunto com 1 artigo é quase igual ao artigo (a home já leva direto a ele): fora do índice
+// e do sitemap até ter 2 ou mais.
+const thin = topic.articles.length < 2;
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Central de Ajuda', item: 'https://ajuda.hinoteca.com.br/' },
+    { '@type': 'ListItem', position: 2, name: topic.name },
+  ],
+};
 ---
-<Base title={topic.name} description={`Artigos da Central de Ajuda sobre ${topic.name.toLowerCase()}.`} image={`/og/assuntos/${topic.id}.png`}>
+<Base title={topic.name} description={`${topic.name}: passo a passo para resolver as dúvidas mais comuns no app Hinoteca.`} image={`/og/assuntos/${topic.id}.png`} noindex={thin} jsonLd={thin ? [] : [breadcrumbLd]}>
   <p class="caption mb-3"><a href="/">← Central de Ajuda</a></p>
   <h1 class="heading-xl mb-6">{topic.name}</h1>
   <ArticleList articles={topic.articles} />

@@ -16,9 +16,17 @@ const index = articles.map((a) => ({
   keywords: [...a.data.keywords, topics.find((t) => t.id === a.data.topic)?.name ?? ''].join(' '),
 }));
 // "<" escapado: um título com "</script>" não pode quebrar a página.
+const websiteLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Central de Ajuda da Hinoteca',
+  alternateName: 'Ajuda da Hinoteca',
+  url: 'https://ajuda.hinoteca.com.br/',
+  inLanguage: 'pt-BR',
+};
 const indexJson = JSON.stringify(index).replace(/</g, '\\u003c');
 ---
-<Base title="Central de Ajuda" description="Como resolver os problemas mais comuns no app Hinoteca." image="/og/home.png">
+<Base bare title="Central de Ajuda" description="Afinador, microfone e primeiros passos: veja como resolver os problemas mais comuns do app Hinoteca, passo a passo." image="/og/home.png" jsonLd={[websiteLd]}>
   <section class="hs-hero" aria-labelledby="hs-title">
     <p class="hs-eyebrow">Central de Ajuda</p>
     <h1 id="hs-title" class="hs-title">Em que podemos ajudar?</h1>

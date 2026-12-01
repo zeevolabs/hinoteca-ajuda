@@ -2,19 +2,31 @@
 import Base from '../layouts/Base.astro';
 import ContactChannels from '../components/ContactChannels.astro';
 import { render } from 'astro:content';
-import { getArticles, topicUrl } from '../lib/help';
+import { getArticles, topicUrl, assertSlugs } from '../lib/help';
 import { TOPICS } from '../config/topics';
 
 export async function getStaticPaths() {
   const articles = await getArticles();
+  assertSlugs(articles);
   return articles.map((article) => ({ params: { slug: article.id }, props: { article } }));
 }
 
 const { article } = Astro.props;
 const { Content } = await render(article);
 const { title, description, updatedDate, topic } = article.data;
+// A trilha visível na página (Central de Ajuda › Assunto); o último item não leva URL.
+const HOME = 'https://ajuda.hinoteca.com.br';
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Central de Ajuda', item: `${HOME}/` },
+    { '@type': 'ListItem', position: 2, name: TOPICS[topic].name, item: `${HOME}${topicUrl(topic)}` },
+    { '@type': 'ListItem', position: 3, name: title },
+  ],
+};
 ---
-<Base title={title} description={description} image={`/og/${article.id}.png`} type="article">
+<Base title={title} description={description} image={`/og/${article.id}.png`} type="article" jsonLd={[breadcrumbLd]}>
   <p class="caption mb-3"><a href="/">Central de Ajuda</a> › <a href={topicUrl(topic)}>{TOPICS[topic].name}</a></p>
   <article class="prose">
     <h1 class="heading-xl mb-2">{title}</h1>

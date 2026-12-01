@@ -14,7 +14,8 @@ npm run preview   # serve o build localmente
 
 ## Publicar um artigo
 
-1. Crie `src/content/articles/meu-artigo.md`:
+1. Crie `src/content/articles/meu-artigo.md` (o nome do arquivo é o **endereço**: minúsculas, números e hífens, sem acento,
+   underline ou data; é permanente e o build recusa o que estiver fora do padrão):
 
    ```md
    ---

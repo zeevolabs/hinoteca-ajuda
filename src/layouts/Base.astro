@@ -9,10 +9,14 @@ interface Props {
   description?: string;
   image?: string;
   type?: 'website' | 'article';
+  bare?: boolean;      // usa o título como está, sem o sufixo do site
+  noindex?: boolean;
+  jsonLd?: object[];
 }
-const { title, description, image, type = 'website' } = Astro.props;
+const { title, description, image, type = 'website', bare = false, noindex = false, jsonLd = [] } = Astro.props;
 const siteName = 'Central de Ajuda da Hinoteca';
-const fullTitle = title ? `${title} — Ajuda da Hinoteca` : siteName;
+const suffix = 'Ajuda da Hinoteca'; // sufixo curto dos títulos internos
+const fullTitle = title ? (bare ? title : `${title} — ${suffix}`) : siteName;
 const desc = description ?? 'Como resolver os problemas mais comuns no app Hinoteca.';
 // og:image e og:url precisam ser absolutos (spec do OpenGraph) — relativo falha
 // ao gerar preview no WhatsApp/Telegram/Slack.
@@ -43,7 +47,7 @@ const ogImageURL = new URL(image ?? '/og/home.png', Astro.site);
     <meta name="theme-color" content="#1E4A4E" />
 
     <!-- Open Graph (WhatsApp, Telegram, Facebook, Slack, LinkedIn) -->
-    <meta property="og:site_name" content="Hinoteca" />
+    <meta property="og:site_name" content="Central de Ajuda da Hinoteca" />
     <meta property="og:title" content={title ?? siteName} />
     <meta property="og:description" content={desc} />
     <meta property="og:type" content={type} />
@@ -62,6 +66,10 @@ const ogImageURL = new URL(image ?? '/og/home.png', Astro.site);
     <meta name="twitter:image" content={ogImageURL} />
     <meta name="twitter:image:alt" content={title ?? siteName} />
 
+    {noindex && <meta name="robots" content="noindex,follow" />}
+    {jsonLd.map((ld) => (
+      <script type="application/ld+json" set:html={JSON.stringify(ld).replace(/</g, '\\u003c')} />
+    ))}
     <slot name="head" />
   </head>
   <body>
