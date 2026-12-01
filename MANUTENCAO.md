@@ -36,7 +36,7 @@ Os artigos são agrupados por `category` na página inicial e ordenados por
 
 ## Branding
 
-Tokens de marca em `src/styles/brand.css` (mesmo arquivo do `hinoteca-blog`,
+Tokens de marca em `src/styles/brand.css` (mesmo arquivo do `hinoteca-artigos`,
 espelhando o `src/index.css` do app). Ao mudar a marca, replique nos dois repos.
 
 ## Domínio

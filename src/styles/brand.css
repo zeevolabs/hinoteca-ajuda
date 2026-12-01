@@ -42,6 +42,7 @@
 }
 
 html {
+  scroll-padding-top: 6rem; /* header sticky não cobre âncoras */
   color-scheme: light dark;
   background: var(--canvas);
   color: var(--ink);
@@ -101,6 +102,10 @@ a:hover { color: var(--brand-soft); }
   transition: background 150ms ease, transform 120ms ease;
 }
 .btn-primary:hover { background: var(--brand-soft); color: #ffffff; transform: translateY(-1px); }
+/* No escuro --brand é um teal claro: texto branco ali não passa em contraste. */
+@media (prefers-color-scheme: dark) {
+  .btn-primary, .btn-primary:hover { color: #111827; }
+}
 
 /* Conteúdo vindo de Markdown */
 .prose { color: var(--ink-soft); }
