@@ -1,39 +1,281 @@
 ---
 import Base from '../layouts/Base.astro';
-import { getCollection } from 'astro:content';
+import ContactChannels from '../components/ContactChannels.astro';
+import ArticleList from '../components/ArticleList.astro';
+import { ICONS } from '../config/topics';
+import { getArticles, getTopics, articleUrl, topicEntryUrl } from '../lib/help';
 
-const articles = (await getCollection('articles', ({ data }) => !data.draft))
-  .sort((a, b) => a.data.order - b.data.order);
+const articles = await getArticles();
+const topics = await getTopics();
 
-// Agrupa por categoria preservando a ordem de aparição.
-const groups: { name: string; items: typeof articles }[] = [];
-for (const a of articles) {
-  let g = groups.find((x) => x.name === a.data.category);
-  if (!g) { g = { name: a.data.category, items: [] }; groups.push(g); }
-  g.items.push(a);
-}
+// O nome do assunto também entra na busca ("afinador e microfone" acha os artigos dele).
+const index = articles.map((a) => ({
+  url: articleUrl(a),
+  title: a.data.title,
+  description: a.data.description,
+  keywords: [...a.data.keywords, topics.find((t) => t.id === a.data.topic)?.name ?? ''].join(' '),
+}));
+// "<" escapado: um título com "</script>" não pode quebrar a página.
+const indexJson = JSON.stringify(index).replace(/</g, '\\u003c');
 ---
-<Base title="Central de Ajuda" description="Como resolver os problemas mais comuns no app Hinoteca.">
-  <h1 class="heading-xl mb-2">Central de Ajuda</h1>
-  <p class="body-lg mb-8" style="color:var(--ink-mute);">Respostas para as dúvidas mais comuns sobre o app.</p>
+<Base title="Central de Ajuda" description="Como resolver os problemas mais comuns no app Hinoteca." image="/og/home.png">
+  <section class="hs-hero" aria-labelledby="hs-title">
+    <p class="hs-eyebrow">Central de Ajuda</p>
+    <h1 id="hs-title" class="hs-title">Em que podemos ajudar?</h1>
 
-  {groups.map((group) => (
-    <section class="mb-8">
-      <h2 class="heading-md mb-3">{group.name}</h2>
-      <ul class="list-none p-0 m-0 flex flex-col gap-3">
-        {group.items.map((article) => (
-          <li class="rounded-lg p-4" style="border:1px solid var(--line); background:var(--surface);">
-            <a href={`/${article.id}/`} class="no-underline">
-              <span class="block heading-sm" style="color:var(--ink);">{article.data.title}</span>
-              <span class="block body mt-1" style="color:var(--ink-mute);">{article.data.description}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
-  ))}
+    <form class="hs-form" role="search" action="/" method="get" id="hs-form">
+      <input
+        id="hs-input"
+        class="hs-input"
+        type="search"
+        name="q"
+        aria-labelledby="hs-title"
+        aria-controls="hs-results"
+        placeholder="Ex.: afinador, microfone"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        enterkeyhint="search"
+      />
+      <button type="submit" class="btn-primary hs-submit">Buscar</button>
+    </form>
 
-  <div class="rounded-lg p-6 mt-6" style="border:1px solid var(--line); background:var(--surface);">
-    <p class="body-lg m-0" style="color:var(--ink-soft);">Não encontrou o que procurava? Escreva para <a href="mailto:suporte@hinoteca.com.br">suporte@hinoteca.com.br</a>.</p>
-  </div>
+    <div id="hs-results" class="hs-results" hidden></div>
+    <p id="hs-status" class="hs-sr" aria-live="polite"></p>
+  </section>
+
+  <section id="hs-browse" aria-labelledby="hs-topics-title">
+    <h2 id="hs-topics-title" class="hs-section">Assuntos</h2>
+    <ul class="hs-topics">
+      {topics.map((t) => (
+        <li>
+          <a class="hs-topic" href={topicEntryUrl(t)}>
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS[t.icon]} />
+            <span>{t.name}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    {articles.length > topics.length && (
+      <>
+        <h2 class="hs-section">Todos os artigos</h2>
+        <ArticleList articles={articles} />
+      </>
+    )}
+  </section>
+
+  <section class="hs-contact" aria-labelledby="hs-contact-title">
+    <h2 id="hs-contact-title" class="hs-contact-title">Não encontrou o que procurava?</h2>
+    <ContactChannels />
+  </section>
+
+  <script type="application/json" id="hs-index" set:html={indexJson} />
 </Base>
+
+<script>
+  type Item = { url: string; title: string; description: string; keywords: string };
+
+  const norm = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const words = (s: string) => norm(s).split(/[^a-z0-9]+/).filter(Boolean);
+
+  const items: Item[] = JSON.parse(document.getElementById('hs-index')!.textContent!);
+  const form = document.getElementById('hs-form') as HTMLFormElement;
+  const input = document.getElementById('hs-input') as HTMLInputElement;
+  const box = document.getElementById('hs-results')!;
+  const status = document.getElementById('hs-status')!;
+  const MAIL = 'mailto:suporte@hinoteca.com.br?subject=Dúvida%20sobre%20a%20Hinoteca';
+
+  // Todos os termos precisam ser início de alguma palavra. Título pesa mais que
+  // palavras-chave, que pesam mais que a descrição.
+  function search(q: string): Item[] {
+    const terms = words(q);
+    if (!terms.length) return [];
+    return items
+      .map((it) => {
+        const parts = [words(it.title), words(it.keywords), words(it.description)];
+        let score = 0;
+        for (const t of terms) {
+          const w = [3, 2, 1].find((_, i) => parts[i].some((x) => x.startsWith(t)));
+          if (!w) return { it, score: 0 };
+          score += w;
+        }
+        return { it, score };
+      })
+      .filter((r) => r.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 5)
+      .map((r) => r.it);
+  }
+
+  // Destaca o início das palavras buscadas, montando nós (sem innerHTML).
+  function mark(text: string, terms: string[]): DocumentFragment {
+    const frag = document.createDocumentFragment();
+    const chars = [...text];
+    const n = chars.map((c) => norm(c));
+    if (n.some((c) => c.length !== 1)) { frag.append(text); return frag; }
+    const flat = n.join('');
+    const hit = new Array(chars.length).fill(false);
+    for (const t of terms) {
+      for (const m of flat.matchAll(new RegExp(`(?<![a-z0-9])${t.replace(/[^a-z0-9]/g, '')}`, 'g'))) {
+        for (let i = m.index!; i < m.index! + t.length; i++) hit[i] = true;
+      }
+    }
+    let i = 0;
+    while (i < chars.length) {
+      let j = i;
+      while (j < chars.length && hit[j] === hit[i]) j++;
+      const part = chars.slice(i, j).join('');
+      if (hit[i]) { const m = document.createElement('mark'); m.textContent = part; frag.append(m); }
+      else frag.append(part);
+      i = j;
+    }
+    return frag;
+  }
+
+  function render() {
+    const q = input.value.trim();
+    box.replaceChildren();
+    if (norm(q).length < 2) { box.hidden = true; status.textContent = ''; return; }
+
+    const found = search(q);
+    const terms = words(q);
+    if (found.length) {
+      const ul = document.createElement('ul');
+      ul.className = 'hs-found';
+      for (const it of found) {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = it.url;
+        const t = document.createElement('span');
+        t.className = 'hs-list-title';
+        t.append(mark(it.title, terms));
+        const d = document.createElement('span');
+        d.className = 'hs-list-desc';
+        d.textContent = it.description;
+        a.append(t, d);
+        li.append(a);
+        ul.append(li);
+      }
+      box.append(ul);
+      status.textContent = found.length === 1 ? '1 resultado' : `${found.length} resultados`;
+    } else {
+      const p = document.createElement('p');
+      p.className = 'hs-empty';
+      p.textContent = `Nenhum artigo encontrado para “${q}”. Tente outra palavra, como afinador ou hinário, ou escreva para o suporte.`;
+      const a = document.createElement('a');
+      a.className = 'btn-primary';
+      a.href = MAIL;
+      a.textContent = 'Escrever para o suporte';
+      const mail = document.createElement('p');
+      mail.className = 'hs-contact-mail';
+      mail.append('suporte@hinoteca.com.br ou ');
+      const ig = document.createElement('a');
+      ig.href = (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) ? 'https://ig.me/m/hinoteca.com.br' : 'https://www.instagram.com/hinoteca.com.br/';
+      ig.target = '_blank';
+      ig.rel = 'noopener noreferrer';
+      ig.textContent = '@hinoteca.com.br no Instagram';
+      mail.append(ig);
+      box.append(p, a, mail);
+      status.textContent = 'Nenhum resultado';
+    }
+    box.hidden = false;
+  }
+
+  input.addEventListener('input', render);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { input.value = ''; render(); }
+  });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const first = search(input.value)[0];
+    if (first) location.href = first.url;
+    else render();
+  });
+</script>
+
+<style is:global>
+  /* Mobile primeiro: o básico vale para 320px; os @media só ampliam. */
+  .hs-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  .hs-hero { text-align: center; padding-block: 1.5rem 2rem; }
+  .hs-eyebrow { margin: 0 0 0.5rem; font-size: 0.875rem; color: var(--ink-mute); }
+  .hs-title { margin: 0 0 1.5rem; font-size: 1.75rem; line-height: 1.2; font-weight: 600; }
+
+  .hs-form { display: flex; gap: 0.5rem; max-width: 40rem; margin-inline: auto; }
+  .hs-input {
+    flex: 1;
+    min-width: 0;
+    height: 56px;
+    padding-inline: 1rem;
+    font: inherit;
+    font-size: 1.125rem; /* ≥16px: o iOS não dá zoom ao focar */
+    color: var(--ink);
+    background: var(--surface);
+    border: 2px solid var(--ink-mute);
+    border-radius: 12px;
+  }
+  .hs-input::placeholder { color: var(--ink-mute); }
+  .hs-input:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+  .hs-submit { height: 56px; padding-inline: 1rem; font-size: 1rem; border-radius: 12px; }
+
+  .hs-results { max-width: 40rem; margin: 1rem auto 0; text-align: left; }
+  .hs-found, .hs-list, .hs-topics { list-style: none; margin: 0; padding: 0; }
+  .hs-found { display: flex; flex-direction: column; gap: 0.5rem; }
+  .hs-found a, .hs-list a {
+    display: block;
+    min-height: 44px;
+    padding: 0.875rem 1rem;
+    text-decoration: none;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .hs-list-title { display: block; font-weight: 600; color: var(--ink); }
+  .hs-list-desc { display: block; margin-top: 0.25rem; font-size: 0.875rem; color: var(--ink-mute); }
+  .hs-found mark { background: color-mix(in srgb, var(--brand) 22%, transparent); color: inherit; border-radius: 3px; text-decoration: underline; text-underline-offset: 2px; }
+  .hs-empty { margin: 0 0 1rem; color: var(--ink-soft); }
+  .hs-results:has(.hs-empty) { text-align: center; }
+  .hs-results .btn-primary { min-height: 48px; }
+
+  .hs-section { margin: 0 0 0.75rem; font-size: 1.25rem; font-weight: 600; }
+  .hs-topics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-bottom: 2rem; }
+  .hs-topics li { display: flex; }
+  /* Padrão dos cartões de assunto: ícone e rótulo alinhados à ESQUERDA, mesmo ponto
+     de partida e mesma altura em todos — texto centralizado com 1 ou 2 linhas fica
+     irregular. Rótulo com entrelinha curta e espaço para 2 linhas. */
+  .hs-topic {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 0.75rem;
+    min-height: 112px;
+    padding: 1rem;
+    text-align: left;
+    text-decoration: none;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .hs-topic svg { color: var(--brand); }
+  .hs-topic:hover, .hs-found a:hover, .hs-list a:hover { border-color: var(--brand); }
+  .hs-list { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 2rem; }
+
+  .hs-contact { padding: 1.5rem 1rem; text-align: center; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+  .hs-contact-title { margin: 0 0 1rem; font-size: 1.125rem; font-weight: 600; }
+  .hs-contact-mail { margin: 0.75rem 0 0; font-size: 0.875rem; color: var(--ink-mute); user-select: all; }
+
+  .hs-hero a:focus-visible, .hs-topic:focus-visible, .hs-list a:focus-visible, .hs-contact a:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+  @media (min-width: 640px) {
+    .hs-hero { padding-block: 2.5rem; }
+    .hs-title { font-size: 2.25rem; }
+    .hs-topics { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) { .hs-topic, .hs-found a, .hs-list a { transition: none; } }
+</style>

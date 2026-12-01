@@ -1,8 +1,9 @@
 ---
 title: "Como liberar o microfone do celular para o afinador"
 description: "O afinador da Hinoteca usa o microfone para ouvir a corda. Veja como autorizar o acesso no Android e no iPhone."
-category: "Afinador e microfone"
+topic: "afinador-e-microfone"
 order: 1
+keywords: ["afinador","afinar","microfone","mic","não ouve","sem som","bloqueado","permitir","permissão","autorizar","iphone","android","celular","safari","chrome"]
 updatedDate: 2026-11-30
 ---
 

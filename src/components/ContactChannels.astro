@@ -1,0 +1,57 @@
+---
+// Espelha o ContactChannels do app: e-mail e Instagram lado a lado. No celular
+// o Instagram abre a DM direto (ig.me); no desktop abre o perfil, porque o
+// link de DM não funciona no Instagram web.
+const EMAIL = 'suporte@hinoteca.com.br';
+const IG_PROFILE = 'https://www.instagram.com/hinoteca.com.br/';
+const IG_DM = 'https://ig.me/m/hinoteca.com.br';
+---
+<div class="cc">
+  <a class="cc-card" href={`mailto:${EMAIL}?subject=Dúvida%20sobre%20a%20Hinoteca`}>
+    <span class="cc-icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+    </span>
+    <span class="cc-text"><span class="cc-label">Enviar e-mail</span><span class="cc-sub">{EMAIL}</span></span>
+  </a>
+  <a class="cc-card" href={IG_PROFILE} data-dm={IG_DM} data-ig target="_blank" rel="noopener noreferrer">
+    <span class="cc-icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+    </span>
+    <span class="cc-text"><span class="cc-label">Chamar no Instagram</span><span class="cc-sub">@hinoteca.com.br</span></span>
+  </a>
+</div>
+<p class="cc-follow">
+  Respondemos também pelo Instagram. Se puder, <a href={IG_PROFILE} target="_blank" rel="noopener noreferrer">siga @hinoteca.com.br</a> para acompanhar as novidades do app.
+</p>
+
+<script>
+  // iPad com iPadOS se apresenta como Mac: o toque é o que o entrega.
+  const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (mobile) {
+    document.querySelectorAll<HTMLAnchorElement>('a[data-ig]').forEach((a) => { a.href = a.dataset.dm!; });
+  }
+</script>
+
+<style>
+  /* Mobile primeiro: uma coluna; duas a partir de 640px. */
+  .cc { display: grid; gap: 0.75rem; max-width: 36rem; margin-inline: auto; text-align: left; }
+  @media (min-width: 640px) { .cc { grid-template-columns: 1fr 1fr; } }
+  .cc-card {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 56px;
+    padding: 0.75rem 1rem;
+    text-decoration: none;
+    background: var(--canvas);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .cc-card:hover { border-color: var(--brand); }
+  .cc-card:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+  .cc-icon { display: flex; flex-shrink: 0; color: var(--brand); }
+  .cc-text { display: flex; flex-direction: column; min-width: 0; }
+  .cc-label { font-size: 0.9375rem; font-weight: 600; color: var(--ink); }
+  .cc-follow { max-width: 36rem; margin: 0.75rem auto 0; font-size: 0.875rem; line-height: 1.5; color: var(--ink-mute); text-align: center; }
+  .cc-sub { font-size: 0.8125rem; color: var(--ink-mute); overflow-wrap: anywhere; }
+</style>

@@ -1,18 +1,21 @@
 ---
 import Base from '../layouts/Base.astro';
-import { getCollection, render } from 'astro:content';
+import ContactChannels from '../components/ContactChannels.astro';
+import { render } from 'astro:content';
+import { getArticles, topicUrl } from '../lib/help';
+import { TOPICS } from '../config/topics';
 
 export async function getStaticPaths() {
-  const articles = await getCollection('articles', ({ data }) => !data.draft);
+  const articles = await getArticles();
   return articles.map((article) => ({ params: { slug: article.id }, props: { article } }));
 }
 
 const { article } = Astro.props;
 const { Content } = await render(article);
-const { title, description, updatedDate } = article.data;
+const { title, description, updatedDate, topic } = article.data;
 ---
-<Base title={title} description={description}>
-  <p class="caption mb-3"><a href="/">← Central de Ajuda</a></p>
+<Base title={title} description={description} image={`/og/${article.id}.png`} type="article">
+  <p class="caption mb-3"><a href="/">Central de Ajuda</a> › <a href={topicUrl(topic)}>{TOPICS[topic].name}</a></p>
   <article class="prose">
     <h1 class="heading-xl mb-2">{title}</h1>
     {updatedDate && (
@@ -24,11 +27,12 @@ const { title, description, updatedDate } = article.data;
   </article>
 
   <div class="rounded-lg p-6 mt-8" style="border:1px solid var(--line); background:var(--surface);">
-    <p class="body-lg m-0" style="color:var(--ink-soft);">Isso resolveu? Se ainda tiver dúvida, fale com <a href="mailto:suporte@hinoteca.com.br">suporte@hinoteca.com.br</a>.</p>
+    <p class="body-lg" style="color:var(--ink-soft); margin:0 0 1rem;">Isso resolveu? Se ainda tiver dúvida, fale com a gente:</p>
+    <ContactChannels />
   </div>
 
   <div class="rounded-lg p-6 mt-4 flex items-center justify-between gap-4 flex-wrap" style="background:var(--brand); color:#ffffff;">
-    <p class="body-lg m-0" style="color:rgba(255,255,255,0.9);">Ainda não usa o Hinoteca? É grátis, sem cadastro.</p>
-    <a href="https://hinoteca.com.br" class="btn-primary" style="background:#ffffff; color:var(--brand);">Abrir o Hinoteca</a>
+    <p class="body-lg m-0" style="color:rgba(255,255,255,0.9);">Ainda não conhece a Hinoteca? O acervo abre sem cadastro.</p>
+    <a href="https://hinoteca.com.br/hinarios" class="btn-primary" style="background:#ffffff; color:var(--brand);">Ver hinários</a>
   </div>
 </Base>

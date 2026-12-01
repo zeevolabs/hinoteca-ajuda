@@ -1,0 +1,25 @@
+---
+import type { Article } from '../lib/help';
+import { articleUrl } from '../lib/help';
+interface Props { articles: Article[] }
+const { articles } = Astro.props;
+---
+<ul class="al">
+  {articles.map((a) => (
+    <li>
+      <a href={articleUrl(a)}>
+        <span class="al-title">{a.data.title}</span>
+        <span class="al-desc">{a.data.description}</span>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .al { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+  .al a { display: block; min-height: 44px; padding: 0.875rem 1rem; text-decoration: none; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+  .al a:hover { border-color: var(--brand); }
+  .al a:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+  .al-title { display: block; font-weight: 600; color: var(--ink); }
+  .al-desc { display: block; margin-top: 0.25rem; font-size: 0.875rem; color: var(--ink-mute); }
+</style>

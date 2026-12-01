@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import ArticleList from '../../components/ArticleList.astro';
+import ContactChannels from '../../components/ContactChannels.astro';
+import { getTopics } from '../../lib/help';
+
+export async function getStaticPaths() {
+  const topics = await getTopics();
+  return topics.map((topic) => ({ params: { topic: topic.id }, props: { topic } }));
+}
+
+const { topic } = Astro.props;
+---
+<Base title={topic.name} description={`Artigos da Central de Ajuda sobre ${topic.name.toLowerCase()}.`} image={`/og/assuntos/${topic.id}.png`}>
+  <p class="caption mb-3"><a href="/">← Central de Ajuda</a></p>
+  <h1 class="heading-xl mb-6">{topic.name}</h1>
+  <ArticleList articles={topic.articles} />
+
+  <div class="rounded-lg p-6 mt-8" style="border:1px solid var(--line); background:var(--surface);">
+    <p class="body-lg" style="color:var(--ink-soft); margin:0 0 1rem;">Não encontrou o que procurava? Fale com a gente:</p>
+    <ContactChannels />
+  </div>
+</Base>

@@ -1,13 +1,14 @@
 ---
 title: "Primeiros passos no app"
-description: "Como abrir a Hinoteca, escolher seus hinários e usar offline, sem cadastro."
-category: "Começando"
+description: "Como abrir a Hinoteca, escolher seus hinários e usar sem internet."
+topic: "primeiros-passos"
 order: 1
+keywords: ["começar","iniciar","abrir","instalar","tela inicial","offline","sem internet","sem sinal","cadastro","partitura","áudio","baixar","apoiador","assinatura","hinário","instrumento","violão","ukulele","configurações","app"]
 updatedDate: 2026-11-30
 ---
 
-A Hinoteca foi feita para ser simples: você **abre e usa**, sem cadastro
-obrigatório e funcionando mesmo **sem internet**.
+A Hinoteca foi feita para ser simples: você **abre e usa**, sem cadastro para
+navegar o acervo, e as letras e cifras funcionam mesmo **sem internet**.
 
 ## Abrindo o app
 
@@ -23,8 +24,14 @@ acorde. Você pode mudar essas escolhas depois nas **Configurações**.
 
 ## Usando sem internet
 
-Depois de abrir um hino com conexão, ele fica disponível **offline**. Dá para
-tocar e cantar em cultos, visitas e ensaios mesmo sem sinal.
+As **letras e cifras** ficam disponíveis offline depois que você abre o hino a
+primeira vez, com internet. Assim dá para tocar e cantar em cultos, visitas e
+ensaios mesmo sem sinal.
+
+Já as **partituras e os áudios** precisam ser baixados antes, em
+**Configurações → Uso sem internet**. Esse recurso faz parte do plano Apoiador —
+[conheça o que ele oferece](https://hinoteca.com.br/assinatura). Letras, cifras e
+partituras para ler continuam gratuitas para todo mundo.
 
 ## Precisa de mais alguma coisa?
 
